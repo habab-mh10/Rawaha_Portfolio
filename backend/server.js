@@ -1,3 +1,4 @@
+import process from 'node:process';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -53,19 +54,19 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // CORS configuration
-const allowedOrigins = [
-  process.env.FRONTEND_URL || 'http://localhost:5173',
-  'http://localhost:5173',
-  'http://localhost:5174',
-  // Add your production domain here, e.g. 'https://rawaha.me'
-];
+const allowedOrigins = new Set([
+  process.env.FRONTEND_URL,
+  ...(process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:5173', 'http://localhost:5174']),
+].filter(Boolean));
 
 const corsOptions = {
   origin: function (origin, callback) {
     // Allow requests with no origin (mobile apps, curl, postman)
     if (!origin) return callback(null, true);
     
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    if (allowedOrigins.has(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));

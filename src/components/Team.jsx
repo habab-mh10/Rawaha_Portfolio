@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getPublishedTeamMembers } from "../api/team.api";
+import { getResponsiveCloudinaryImageProps } from "../utils/cloudinaryImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,8 +29,7 @@ const Team = () => {
           // Use fallback data if API fails
           setTeamMembers(fallbackTeamMembers);
         }
-      } catch (error) {
-        console.error('Error fetching team members:', error);
+      } catch {
         // Use fallback data if API fails
         setTeamMembers(fallbackTeamMembers);
       } finally {
@@ -113,11 +113,17 @@ const Team = () => {
               {/* Profile Image */}
               <div className="w-full h-[250px] overflow-hidden">
                 <img
-                  src={member.profilePicture?.url || "/api/placeholder/300/300"}
+                  {...getResponsiveCloudinaryImageProps(
+                    member.profilePicture?.url || "/api/placeholder/300/300",
+                    "(max-width: 767px) 95vw, 30vw"
+                  )}
                   alt={`${member.name} - ${member.position}`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                   onError={(e) => {
-                    e.target.src = "/api/placeholder/300/300";
+                    e.currentTarget.removeAttribute("srcset");
+                    e.currentTarget.src = "/api/placeholder/300/300";
                   }}
                 />
               </div>

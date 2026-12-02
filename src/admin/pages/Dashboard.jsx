@@ -83,8 +83,7 @@ const Dashboard = () => {
       if (showToast) {
         toast.success('Dashboard refreshed successfully');
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
+    } catch {
       if (showToast) {
         toast.error('Failed to refresh dashboard');
       }

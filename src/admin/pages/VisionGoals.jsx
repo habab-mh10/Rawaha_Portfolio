@@ -19,8 +19,7 @@ const VisionGoals = () => {
       if (response.success && response.data) {
         setVisionData(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching vision & goals:', error);
+    } catch {
       toast.error('Failed to fetch vision & goals data');
     } finally {
       setLoading(false);
@@ -56,7 +55,6 @@ const VisionGoals = () => {
         setVisionData(response.data);
       }
     } catch (error) {
-      console.error('Error updating vision & goals:', error);
       toast.error(error.response?.data?.message || 'Failed to update vision & goals');
     } finally {
       setSubmitting(false);

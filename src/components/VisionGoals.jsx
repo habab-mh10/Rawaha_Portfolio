@@ -27,8 +27,7 @@ const VisionGoals = () => {
         } else {
           setVisionData(fallbackVision);
         }
-      } catch (error) {
-        console.error('Error fetching vision data:', error);
+      } catch {
         setVisionData(fallbackVision);
       } finally {
         setLoading(false);

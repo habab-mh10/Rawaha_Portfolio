@@ -18,13 +18,21 @@ const connectDB = async () => {
 
 // Seed admin user
 const seedAdmin = async () => {
+  // Require credentials before opening a database connection; never seed a known default.
+  const adminEmail = process.env.ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const adminName = process.env.ADMIN_NAME?.trim() || 'Portfolio Admin';
+
+  if (!adminEmail || !adminPassword) {
+    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be configured before seeding');
+    process.exit(1);
+  }
+
   try {
     await connectDB();
 
     // Check if admin already exists
-    const existingAdmin = await AdminUser.findOne({
-      email: process.env.ADMIN_EMAIL || 'ownerrawiporfolio@rawaha.me',
-    });
+    const existingAdmin = await AdminUser.findOne({ email: adminEmail });
 
     if (existingAdmin) {
       console.log('⚠️  Admin user already exists');
@@ -35,9 +43,9 @@ const seedAdmin = async () => {
 
     // Create new admin user
     const admin = await AdminUser.create({
-      email: process.env.ADMIN_EMAIL || 'ownerrawiporfolio@rawaha.me',
-      password: process.env.ADMIN_PASSWORD || 'rawahamr11',
-      name: process.env.ADMIN_NAME || 'M.Rawaha',
+      email: adminEmail,
+      password: adminPassword,
+      name: adminName,
       role: 'superadmin',
     });
 

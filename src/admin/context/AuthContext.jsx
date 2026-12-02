@@ -1,4 +1,5 @@
-import { createContext, useState, useContext, useEffect } from 'react';
+import { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { login as loginApi, logout as logoutApi, getMe } from '../../api/auth.api';
 import { toast } from 'react-toastify';
 
@@ -16,38 +17,62 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [checkedPath, setCheckedPath] = useState(null);
+  const location = useLocation();
+  const checkSequence = useRef(0);
 
-  // Check if user is logged in on mount
+  // Remove tokens written by older versions; credentials now stay in HttpOnly cookies.
   useEffect(() => {
-    checkAuth();
+    try {
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminUser');
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
+    }
   }, []);
 
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
+    const checkId = ++checkSequence.current;
+    const path = location.pathname;
+    const isLoginPage = path === '/secret/admin/login';
+    const isProtectedAdminPath =
+      path === '/secret/admin' ||
+      (path.startsWith('/secret/admin/') && !isLoginPage);
+
+    // Avoid an auth API request for public visitors and the public login screen.
+    if (!isProtectedAdminPath) {
+      setLoading(false);
+      setCheckedPath(path);
+      return;
+    }
+
     try {
-      const token = localStorage.getItem('adminToken');
-      if (token) {
-        const response = await getMe();
+      const response = await getMe();
+      if (checkId === checkSequence.current) {
         setUser(response.data);
         setIsAuthenticated(true);
       }
-    } catch (error) {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
-      setUser(null);
-      setIsAuthenticated(false);
+    } catch {
+      if (checkId === checkSequence.current) {
+        setUser(null);
+        setIsAuthenticated(false);
+      }
     } finally {
-      setLoading(false);
+      if (checkId === checkSequence.current) {
+        setLoading(false);
+        setCheckedPath(path);
+      }
     }
-  };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    void checkAuth();
+  }, [checkAuth]);
 
   const login = async (email, password) => {
     try {
       const response = await loginApi(email, password);
-      const { token, user: userData } = response;
-
-      // Store token and user in localStorage
-      localStorage.setItem('adminToken', token);
-      localStorage.setItem('adminUser', JSON.stringify(userData));
+      const { user: userData } = response;
 
       setUser(userData);
       setIsAuthenticated(true);
@@ -64,11 +89,9 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await logoutApi();
-    } catch (error) {
-      console.error('Logout error:', error);
+    } catch {
+      // Clear in-memory auth state even if the server cannot be reached.
     } finally {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
       setUser(null);
       setIsAuthenticated(false);
       toast.success('Logged out successfully');
@@ -77,7 +100,11 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
-    loading,
+    loading: loading || (
+      (location.pathname === '/secret/admin' ||
+        (location.pathname.startsWith('/secret/admin/') && location.pathname !== '/secret/admin/login')) &&
+      checkedPath !== location.pathname
+    ),
     isAuthenticated,
     login,
     logout,

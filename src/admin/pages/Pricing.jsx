@@ -25,9 +25,8 @@ const Pricing = () => {
       setLoading(true);
       const response = await pricingAPI.getAllPackages();
       setPackages(response.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch pricing packages');
-      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -63,7 +62,6 @@ const Pricing = () => {
       handleCloseModal();
     } catch (error) {
       toast.error(error.response?.data?.message || 'Operation failed');
-      console.error(error);
     }
   };
 
@@ -87,9 +85,8 @@ const Pricing = () => {
       await pricingAPI.deletePackage(id);
       toast.success('Package deleted successfully');
       fetchPackages();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete package');
-      console.error(error);
     }
   };
 

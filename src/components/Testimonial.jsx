@@ -10,6 +10,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getPublishedTestimonials } from "../api/testimonial.api";
 
 import fallbackImg from "../assets/images/profile.png";
+import { getResponsiveCloudinaryImageProps } from "../utils/cloudinaryImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,10 +108,18 @@ const Testimonial = () => {
                   {/* Avatar */}
                   <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[--muted] flex-shrink-0">
                     <img
-                      src={t.clientPhoto?.url || fallbackImg}
+                      {...getResponsiveCloudinaryImageProps(
+                        t.clientPhoto?.url || fallbackImg,
+                        "64px"
+                      )}
                       alt={t.clientName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
-                      onError={(e) => { e.target.src = fallbackImg; }}
+                      onError={(e) => {
+                        e.currentTarget.removeAttribute("srcset");
+                        e.currentTarget.src = fallbackImg;
+                      }}
                     />
                   </div>
 

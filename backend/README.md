@@ -43,10 +43,10 @@ CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-# Admin Credentials
-ADMIN_EMAIL=portfolioadmin@rawaha.me
-ADMIN_PASSWORD=rawahamr11
-ADMIN_NAME=M.Rawaha
+# Admin Credentials (required by the seed:admin script)
+ADMIN_EMAIL=your-admin@example.com
+ADMIN_PASSWORD=replace-with-a-unique-strong-password
+ADMIN_NAME=Your Name
 ```
 
 ### 3. Get MongoDB URI
@@ -75,10 +75,8 @@ ADMIN_NAME=M.Rawaha
 npm run seed:admin
 ```
 
-This will create an admin user with:
-- **Email:** portfolioadmin@rawaha.me
-- **Password:** rawahamr11
-- **Name:** M.Rawaha
+This creates the admin account configured by `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and
+`ADMIN_NAME` in your local backend `.env`. No default credentials are provided.
 
 ### 6. Start Development Server
 
@@ -161,8 +159,8 @@ Expected response:
 curl -X POST http://localhost:5000/api/admin/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "portfolioadmin@rawaha.me",
-    "password": "rawahamr11"
+    "email": "your-admin@example.com",
+    "password": "your-configured-password"
   }'
 ```
 
@@ -199,9 +197,9 @@ npm run seed:admin # Create admin user
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name | Yes |
 | `CLOUDINARY_API_KEY` | Cloudinary API key | Yes |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret | Yes |
-| `ADMIN_EMAIL` | Default admin email | No |
-| `ADMIN_PASSWORD` | Default admin password | No |
-| `ADMIN_NAME` | Default admin name | No |
+| `ADMIN_EMAIL` | Admin email used by `seed:admin` | Required for seeding |
+| `ADMIN_PASSWORD` | Unique admin password used by `seed:admin` | Required for seeding |
+| `ADMIN_NAME` | Admin display name used by `seed:admin` | No |
 
 ## 🐛 Troubleshooting
 

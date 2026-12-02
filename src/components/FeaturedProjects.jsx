@@ -10,6 +10,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ProjectDetailModal from "./ProjectDetailModal";
+import { getResponsiveCloudinaryImageProps } from "../utils/cloudinaryImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -255,8 +256,7 @@ const FeaturedProjects = () => {
           setAllProjects(recentList.map(mapProject));
         }
         /* ③ nothing yet — FALLBACK already in state, keep it */
-      } catch (err) {
-        console.error("FeaturedProjects fetch error:", err);
+      } catch {
         /* FALLBACK already in state */
       }
     };
@@ -343,7 +343,10 @@ const FeaturedProjects = () => {
               >
                 {/* image — always rendered; hidden on hover only when video exists */}
                 <img
-                  src={project.projectImage}
+                  {...getResponsiveCloudinaryImageProps(
+                    project.projectImage,
+                    "(max-width: 1023px) 95vw, 33vw"
+                  )}
                   alt={project.projectTitle}
                   loading="lazy"
                   className={`w-full h-full object-cover transition-all duration-500 ${
@@ -351,7 +354,10 @@ const FeaturedProjects = () => {
                       ? "opacity-0 scale-105"
                       : "opacity-100 hover:scale-105"
                   }`}
-                  onError={(e) => { e.currentTarget.src = projectImg1; }}
+                  onError={(e) => {
+                    e.currentTarget.removeAttribute("srcset");
+                    e.currentTarget.src = projectImg1;
+                  }}
                 />
 
                 {/* video — only when project has one */}
@@ -359,6 +365,7 @@ const FeaturedProjects = () => {
                   <video
                     ref={(el) => { videoRefs.current[index] = el; }}
                     src={project.projectVideo}
+                    preload="none"
                     muted
                     loop
                     playsInline

@@ -10,6 +10,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import { getPublicAboutProfile } from "../api/about.api";
 import Team from "./Team";
+import { getResponsiveCloudinaryImageProps } from "../utils/cloudinaryImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -109,14 +110,21 @@ const About = () => {
             className="w-full sm:w-4/5 md:w-3/5 lg:w-2/5 xl:w-2/5 p-4 sm:p-6 lg:p-8 xl:p-10 border-[1px] border-card"
           >
             <div className="w-full overflow-hidden">
+              {/* Below-the-fold portrait should not compete with the text-only hero for bandwidth. */}
               <img
-                src={p.profilePicture?.url || profileImg}
+                {...getResponsiveCloudinaryImageProps(
+                  p.profilePicture?.url || profileImg,
+                  "(max-width: 1023px) 80vw, 34vw"
+                )}
                 alt={`${p.name} - Full-Stack Web Developer`}
-                fetchPriority="high"
-                loading="eager"
+                fetchPriority="low"
+                loading="lazy"
                 decoding="async"
                 className="w-full object-cover"
-                onError={(e) => { e.target.src = profileImg; }}
+                onError={(e) => {
+                  e.currentTarget.removeAttribute("srcset");
+                  e.currentTarget.src = profileImg;
+                }}
               />
             </div>
 

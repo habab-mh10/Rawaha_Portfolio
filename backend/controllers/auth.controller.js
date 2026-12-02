@@ -1,5 +1,5 @@
 import AdminUser from '../models/AdminUser.js';
-import { sendTokenResponse } from '../utils/jwt.utils.js';
+import { getTokenCookieOptions, sendTokenResponse } from '../utils/jwt.utils.js';
 import { successResponse, errorResponse } from '../utils/response.utils.js';
 
 // @desc    Login admin
@@ -44,10 +44,7 @@ export const login = async (req, res, next) => {
 // @access  Private
 export const logout = async (req, res, next) => {
   try {
-    res.cookie('token', 'none', {
-      expires: new Date(Date.now() + 10 * 1000),
-      httpOnly: true,
-    });
+    res.clearCookie('token', getTokenCookieOptions());
 
     successResponse(res, 200, 'Logged out successfully');
   } catch (error) {

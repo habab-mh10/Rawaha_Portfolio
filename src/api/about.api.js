@@ -1,9 +1,16 @@
 import api from './axios';
 
-// Public APIs
-export const getPublicAboutProfile = async () => {
-  const response = await api.get('/about/public');
-  return response.data;
+// Share only the in-flight public profile request between homepage sections.
+// Clearing it on settlement avoids stale CMS data on later navigations.
+let publicProfileRequest;
+
+export const getPublicAboutProfile = () => {
+  if (!publicProfileRequest) {
+    publicProfileRequest = api.get('/about/public').finally(() => {
+      publicProfileRequest = undefined;
+    });
+  }
+  return publicProfileRequest.then((response) => response.data);
 };
 
 // Admin APIs

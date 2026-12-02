@@ -16,22 +16,26 @@ export const verifyToken = (token) => {
   }
 };
 
-// Send token in HTTP-only cookie
+// Shared cookie attributes ensure login and logout apply matching security flags.
+export const getTokenCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  path: '/',
+});
+
+// Send the credential only in an HttpOnly cookie, never in JSON/localStorage.
 export const sendTokenResponse = (user, statusCode, res) => {
   const token = generateToken(user._id);
-
   const options = {
+    ...getTokenCookieOptions(),
     expires: new Date(
       Date.now() + (process.env.JWT_COOKIE_EXPIRE || 7) * 24 * 60 * 60 * 1000
     ),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
   };
 
   res.status(statusCode).cookie('token', token, options).json({
     success: true,
-    token,
     user: {
       id: user._id,
       name: user.name,

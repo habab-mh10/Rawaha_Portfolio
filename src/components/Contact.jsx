@@ -173,8 +173,7 @@ const Contact = () => {
         subject: formData.subject,
         message: formData.message,
       });
-    } catch (error) {
-      console.error('Failed to save message:', error);
+    } catch {
       // Don't block the user flow if database save fails
     }
   };
@@ -191,8 +190,7 @@ const Contact = () => {
       
       // Then show modal for WhatsApp/Email options
       setShowModal(true);
-    } catch (error) {
-      console.error('Error:', error);
+    } catch {
       toast.error('Failed to send message. Please try again.');
     } finally {
       setSubmitting(false);

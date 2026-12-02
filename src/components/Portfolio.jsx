@@ -9,6 +9,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ProjectDetailModal from "./ProjectDetailModal";
+import { getResponsiveCloudinaryImageProps } from "../utils/cloudinaryImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -221,8 +222,7 @@ const Portfolio = () => {
         const list = (response?.data ?? []).filter((p) => p.published);
 
         setAllProjects(list.length > 0 ? list.map(mapProject) : FALLBACK);
-      } catch (err) {
-        console.error("Portfolio fetch error:", err);
+      } catch {
         setError("Failed to load projects");
         setAllProjects(FALLBACK);
       } finally {
@@ -351,7 +351,10 @@ const Portfolio = () => {
                 onMouseLeave={() => handleMouseLeave(index)}
               >
                 <img
-                  src={project.projectImage}
+                  {...getResponsiveCloudinaryImageProps(
+                    project.projectImage,
+                    "(max-width: 1023px) 95vw, 33vw"
+                  )}
                   alt={project.projectTitle}
                   loading="lazy"
                   className={`w-full h-full object-cover transition-all duration-500 ${
@@ -359,13 +362,17 @@ const Portfolio = () => {
                       ? "opacity-0 scale-105"
                       : "opacity-100 hover:scale-105"
                   }`}
-                  onError={(e) => { e.currentTarget.src = projectImg1; }}
+                  onError={(e) => {
+                    e.currentTarget.removeAttribute("srcset");
+                    e.currentTarget.src = projectImg1;
+                  }}
                 />
 
                 {project.projectVideo && (
                   <video
                     ref={(el) => { videoRefs.current[index] = el; }}
                     src={project.projectVideo}
+                    preload="none"
                     muted
                     loop
                     playsInline

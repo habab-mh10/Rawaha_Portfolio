@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 // Success response
 export const successResponse = (res, statusCode, message, data = null) => {
   const response = {
@@ -14,12 +16,16 @@ export const successResponse = (res, statusCode, message, data = null) => {
 
 // Error response
 export const errorResponse = (res, statusCode, message, errors = null) => {
+  const safeMessage =
+    statusCode >= 500 && process.env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : message;
   const response = {
     success: false,
-    message,
+    message: safeMessage,
   };
 
-  if (errors) {
+  if (errors && (statusCode < 500 || process.env.NODE_ENV !== 'production')) {
     response.errors = errors;
   }
 

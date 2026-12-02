@@ -1,9 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
 const ScrollToTop = () => {
-  const [show,     setShow]     = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [show, setShow] = useState(false);
+  // Avoid a React render on every scroll frame; update only the progress ring's CSS value.
+  const buttonRef = useRef(null);
+  const progressRef = useRef(0);
+  const setButtonRef = useCallback((button) => {
+    buttonRef.current = button;
+    button?.style.setProperty("--scroll-progress", `${progressRef.current}%`);
+  }, []);
 
   useEffect(() => {
     let rafId = null;
@@ -17,7 +23,8 @@ const ScrollToTop = () => {
                              - document.documentElement.clientHeight;
         const pct            = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
-        setProgress(pct);
+        progressRef.current = pct;
+        buttonRef.current?.style.setProperty("--scroll-progress", `${pct}%`);
         setShow(scrollTop > 300);
         rafId = null;
       });
@@ -36,10 +43,12 @@ const ScrollToTop = () => {
 
   return (
     <button
+      ref={setButtonRef}
       onClick={scrollToTop}
       aria-label="Scroll to top"
       style={{
-        background: `conic-gradient(black ${progress}%, transparent ${progress}%)`,
+        "--scroll-progress": "0%",
+        background: "conic-gradient(black var(--scroll-progress), transparent var(--scroll-progress))",
       }}
       className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full flex items-center justify-center p-[4px] transition-all duration-300"
     >
